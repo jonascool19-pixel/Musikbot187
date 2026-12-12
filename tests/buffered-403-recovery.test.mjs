@@ -36,7 +36,8 @@ test('player drains buffered PCM while preparing a replacement instead of destro
   assert.match(source,/prepareBufferedRecovery\(item,generation,resumeSeconds\)/);
   assert.match(source,/nextYouTubePlaybackClient\(item\?\._youtubePlaybackClient\)/);
   assert.match(source,/if\(!nextClient\)break/);
-  assert.match(source,/jitter\.end\(\);return}finishOnce\(code,errorText\)/);
+  assert.match(source,/jitter\.end\(\);return}/);
+  assert.match(source,/terminalFailure=\{code,error:errorText\}/);
   assert.match(source,/403 im Hintergrund abgefangen/);
   assert.match(source,/recoveryProcess.*SIGKILL/);
 });

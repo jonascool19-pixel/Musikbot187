@@ -1,24 +1,24 @@
 # Codex work status
 
-Last updated: 2026-11-18T18:25:44.960Z
+Last updated: 2026-12-12T23:31:23.293Z
 Status: in progress
 Base: main 1212f9f
 
 ## Currently working on
 
-Handle media timeouts and buffered tails
+Version 2.1.9 and YouTube extractor recovery
 
 ## Last completed
 
-Keep verified recording mappings on timeout and drain already decoded PCM on source errors
+Updated checksum-verified yt-dlp on the host after reproducing an obsolete challenge solver error; repaired outdated source assertion
 
 ## Next
 
-Run CI and verify a deployed Discord playback session
+Complete CI and verify player startup after rollout
 
 ## Verification
 
-64 targeted tests passed; server health reports 2.1.8
+72 focused tests passed; PLAX metadata recovered with the current extractor
 
 ## Safety note
 
