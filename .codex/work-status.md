@@ -1,24 +1,24 @@
 # Codex work status
 
-Last updated: 2026-11-14T17:08:10.350Z
+Last updated: 2026-12-12T23:33:48.225Z
 Status: in progress
-Base: main df9ffd2
+Base: main 1212f9f
 
 ## Currently working on
 
-Prepare 2.1.8 for dashboard update
+Verify 2.1.9 after dependency audit updates
 
 ## Last completed
 
-Preserve prepared decoder at EOF and improve Spotify source matching
+Updated checksum-verified yt-dlp on host; Higher Love reached PCM; updated tar and ws to unblock existing security audit
 
 ## Next
 
-Verify CI, publish on main and check installed version
+Complete CI then publish the app update
 
 ## Verification
 
-81 focused tests passed
+72 playback tests passed before dependency update; 37 focused checks passed with regenerated lockfile
 
 ## Safety note
 

@@ -1,5 +1,10 @@
 # 📦 Änderungen
 
+## 2.1.9 · Audiopuffer bei Quellenfehlern
+
+- Bereits dekodiertes Audio wird bei Quellenfehlern zu Ende abgespielt.
+- Zeitüberschreitungen behalten bestätigte Spotify-Zuordnungen und werden als vorübergehende Fehler behandelt.
+
 ## 2.1.8 · Titelwechsel und Spotify-Zuordnung
 
 - Gepufferte Folgetitel bleiben auch nach dem Crossfade-Fenster für den direkten Übergang verfügbar.
