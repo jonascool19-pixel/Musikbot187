@@ -1,24 +1,24 @@
 # Codex work status
 
-Last updated: 2026-12-12T23:31:23.293Z
+Last updated: 2026-12-12T23:33:48.225Z
 Status: in progress
 Base: main 1212f9f
 
 ## Currently working on
 
-Version 2.1.9 and YouTube extractor recovery
+Verify 2.1.9 after dependency audit updates
 
 ## Last completed
 
-Updated checksum-verified yt-dlp on the host after reproducing an obsolete challenge solver error; repaired outdated source assertion
+Updated checksum-verified yt-dlp on host; Higher Love reached PCM; updated tar and ws to unblock existing security audit
 
 ## Next
 
-Complete CI and verify player startup after rollout
+Complete CI then publish the app update
 
 ## Verification
 
-72 focused tests passed; PLAX metadata recovered with the current extractor
+72 playback tests passed before dependency update; 37 focused checks passed with regenerated lockfile
 
 ## Safety note
 
