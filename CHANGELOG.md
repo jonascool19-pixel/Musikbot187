@@ -1,5 +1,10 @@
 # 📦 Änderungen
 
+## 2.1.10 · YouTube-Audiostart
+
+- Direkte YouTube-Titel verwenden den geöffneten yt-dlp- und FFmpeg-Prozess auch für die Wiedergabe.
+- Die Vorbereitung speichert für YouTube die stabile Video-URL. Die tatsächliche Audioquelle öffnet beim Start.
+
 ## 2.1.9 · Audiopuffer bei Quellenfehlern
 
 - Bereits dekodiertes Audio wird bei Quellenfehlern zu Ende abgespielt.

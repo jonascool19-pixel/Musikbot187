@@ -1,24 +1,24 @@
 # Codex work status
 
-Last updated: 2026-12-12T23:33:48.225Z
+Last updated: 2026-12-20T01:14:14.435Z
 Status: in progress
-Base: main 1212f9f
+Base: main eb6d882
 
 ## Currently working on
 
-Verify 2.1.9 after dependency audit updates
+Version 2.1.10 direct YouTube audio startup
 
 ## Last completed
 
-Updated checksum-verified yt-dlp on host; Higher Love reached PCM; updated tar and ws to unblock existing security audit
+Route direct YouTube playback through the verified running pipeline; validate video identity before transferring ownership
 
 ## Next
 
-Complete CI then publish the app update
+Complete CI and check installed playback after update
 
 ## Verification
 
-72 playback tests passed before dependency update; 37 focused checks passed with regenerated lockfile
+59 focused tests passed; sampled PRIMAL source delivered PCM in 5.3 seconds on host; installed app still 2.1.9
 
 ## Safety note
 

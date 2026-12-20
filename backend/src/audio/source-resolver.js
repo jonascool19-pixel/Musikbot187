@@ -34,6 +34,18 @@ export async function resolvePlaybackInput(item,musicDir,{signal,prepareOnly=fal
   if(item.source==='youtube'){
     const url=canonicalYouTubeVideoUrl(item.id,item.url);
     if(!url)throw new Error('Der gespeicherte YouTube-Titel enthält keine gültige Video-ID.');
+    if(prepareOnly)return url;
+    if(openSpotifyAudio&&(!item._youtubePlaybackClient||item._youtubePlaybackClient==='yt-dlp-pipe')){
+      const resolved=await openSpotifyAudio(url,signal,{deadline:Date.now()+15_000});
+      try{
+        if(resolved.id!==item.id||!resolved.title)throw new Error('YouTube-Quelle hat abweichende Videodaten.');
+        applyResolvedPlayback(item,resolved);
+        return {input:resolved.url,child:resolved.child};
+      }catch(error){
+        resolved.child?.kill('SIGKILL');
+        throw error;
+      }
+    }
     const resolved=await resolveYouTubeAudio(url,signal,{preferredClient:item._youtubePlaybackClient});
     applyResolvedPlayback(item,resolved);
     return resolved.url;
