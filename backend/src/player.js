@@ -133,7 +133,7 @@ export class Player extends EventEmitter{
     this.cancelPrepared();
     const controller=new AbortController(),prepared={key,controller,promise:null};
     this.prepared=prepared;
-    prepared.promise=Promise.resolve().then(()=>this.resolveInput(item,this.musicDir,{signal:controller.signal,prepareOnly:item.source==='spotify'})).then(input=>({input,error:null}),error=>({input:null,error})).then(result=>{
+    prepared.promise=Promise.resolve().then(()=>this.resolveInput(item,this.musicDir,{signal:controller.signal,prepareOnly:['spotify','youtube'].includes(item.source)})).then(input=>({input,error:null}),error=>({input:null,error})).then(result=>{
       // Only discard a definitive failed automatic pick while another song is
       // still playing. A consumed/cancelled preparation belongs to its caller.
       if(result.error&&this.prepared===prepared&&this.current&&item.autoplay&&
@@ -154,6 +154,9 @@ export class Player extends EventEmitter{
     if(result.error)throw result.error;
     if(item.source==='spotify'&&Array.isArray(result.input)){
       return this.resolveInput(item,this.musicDir,{signal,preparedCandidates:result.input,openSpotifyAudio:spotifyAudioOptions(resumeSeconds)});
+    }
+    if(item.source==='youtube'&&typeof result.input==='string'&&result.input.startsWith('https://www.youtube.com/watch?')){
+      return this.resolveInput(item,this.musicDir,{signal,openSpotifyAudio:spotifyAudioOptions(resumeSeconds)});
     }
     return result.input;
   }

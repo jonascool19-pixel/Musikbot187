@@ -88,3 +88,25 @@ test('YouTube resolution uses fast client fallbacks, short request pacing and op
     if(previousAgent===undefined)delete process.env.YOUTUBE_USER_AGENT;else process.env.YOUTUBE_USER_AGENT=previousAgent;
   }
 });
+
+test('direct YouTube playback reuses the process that supplied metadata and audio',async()=>{
+  const {resolvePlaybackInput}=await import('../backend/src/audio/source-resolver.js');
+  const item={id:'vnDsvoH_kPk',source:'youtube'};
+  let opened=0,killed=0;
+  const child={kill(){killed++}};
+  const options={openSpotifyAudio:async url=>{
+    opened++;
+    return {id:item.id,title:'PRIMAL',duration:184,url,protocol:'yt-dlp-pipe',client:'yt-dlp-pipe',child};
+  }};
+  const prepared=await resolvePlaybackInput(item,'.',{...options,prepareOnly:true});
+  assert.equal(opened,0);
+  assert.match(prepared,/vnDsvoH_kPk/);
+  const result=await resolvePlaybackInput(item,'.',options);
+  assert.equal(result.child,child);
+  assert.equal(opened,1);
+  assert.equal(killed,0);
+  await assert.rejects(resolvePlaybackInput(item,'.',{openSpotifyAudio:async()=>({
+    id:'wrong',title:'Wrong video',child
+  })}),/abweichende Videodaten/);
+  assert.equal(killed,1);
+});
