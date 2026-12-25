@@ -9,7 +9,7 @@ test('Discord voice failures always retain a useful diagnostic reason',()=>{asse
 
 test('Discord Opus enables packet-loss concealment and tolerates a short raw-stream gap',()=>{const calls=[],resource={encoder:{setBitrate:value=>calls.push(['bitrate',value]),setFEC:value=>calls.push(['fec',value]),setPLP:value=>calls.push(['plp',value])}};assert.equal(configureDiscordOpus(resource),resource);assert.equal(discordOpusPacketLoss,0.10);assert.equal(discordMaxMissedFrames,250);assert.deepEqual(calls,[['bitrate',128_000],['fec',true],['plp',0.10]]);assert.doesNotThrow(()=>configureDiscordOpus({}));});
 
-test('Discord PCM transport bridges short backpressure without dropping the next audio block',()=>{const writes=[],runtime={stream:{destroyed:false,write:buffer=>{writes.push(buffer);return false}},backpressured:false,pendingPcm:[],pendingPcmBytes:0},first=Buffer.alloc(3840,1),second=Buffer.alloc(3840,2);assert.equal(discordPcmBufferBytes,38_400);assert.equal(discordPendingPcmBytes,19_200);assert.equal(writeDiscordPcm(runtime,first),false);assert.equal(runtime.backpressured,true);assert.equal(writeDiscordPcm(runtime,second),false);assert.equal(writes.length,1);assert.equal(runtime.pendingPcmBytes,second.length);runtime.stream.write=next=>{writes.push(next);return true};assert.equal(flushDiscordPcm(runtime),true);assert.equal(runtime.pendingPcmBytes,0);assert.deepEqual(writes,[first,second]);});
+test('Discord PCM transport bridges short backpressure without dropping the next audio block',()=>{const writes=[],runtime={stream:{destroyed:false,write:buffer=>{writes.push(buffer);return false}},backpressured:false,pendingPcm:[],pendingPcmBytes:0},first=Buffer.alloc(3840,1),second=Buffer.alloc(3840,2);assert.equal(discordPcmBufferBytes,38_400);assert.equal(discordPendingPcmBytes,76_800);assert.equal(writeDiscordPcm(runtime,first),false);assert.equal(runtime.backpressured,true);assert.equal(writeDiscordPcm(runtime,second),false);assert.equal(writes.length,1);assert.equal(runtime.pendingPcmBytes,second.length);runtime.stream.write=next=>{writes.push(next);return true};assert.equal(flushDiscordPcm(runtime),true);assert.equal(runtime.pendingPcmBytes,0);assert.deepEqual(writes,[first,second]);});
 
 test('Discord jitter queue stays bounded during a prolonged slow consumer',()=>{const runtime={stream:{destroyed:false,write:()=>false},backpressured:false,pendingPcm:[],pendingPcmBytes:0},buffer=Buffer.alloc(3840);writeDiscordPcm(runtime,buffer);for(let index=0;index<100;index++)writeDiscordPcm(runtime,Buffer.from(buffer));assert.ok(runtime.pendingPcmBytes<=discordPendingPcmBytes);assert.ok(runtime.pendingPcm.length>0);});
 
@@ -66,3 +66,13 @@ test('disconnect removes a runtime even when its close handler fails',async()=>{
 test('slow Discord slash searches are acknowledged before their final answer',async()=>{const calls=[],manager=Object.create(IntegrationManager.prototype);let finishSearch;manager.handleCommand=()=>new Promise(resolve=>{finishSearch=resolve});const interaction={guildId:'guild-1',commandName:'play',options:{getString:()=> 'Sommerjam',getInteger:()=>null},deferReply:async()=>{calls.push('defer')},editReply:async value=>{calls.push(value)}};const pending=manager.handleInteraction(interaction,{id:'discord-1',guildId:'guild-1'});await new Promise(resolve=>setImmediate(resolve));assert.deepEqual(calls,['defer']);finishSearch('Hinzugefügt: Sommerjam');await pending;assert.deepEqual(calls,['defer','Hinzugefügt: Sommerjam']);});
 
 test('Discord slash command errors are returned without escaping the event handler',async()=>{const manager=Object.create(IntegrationManager.prototype),answers=[];manager.handleCommand=async()=>{throw new Error('Suche fehlgeschlagen')};const interaction={guildId:'guild-1',commandName:'play',options:{getString:()=> 'Sommerjam',getInteger:()=>null},deferReply:async()=>{},editReply:async value=>answers.push(value)};await manager.handleInteraction(interaction,{id:'discord-1',guildId:'guild-1'});assert.deepEqual(answers,['Fehler: Suche fehlgeschlagen']);});
+
+test('Discord preserves the order of PCM frames across a 300 ms transport stall',()=>{
+  const frames=Array.from({length:15},(_,index)=>Buffer.alloc(3840,index));
+  const delivered=[];
+  const runtime={stream:{destroyed:false,write:buffer=>{delivered.push(buffer);return true}},backpressured:true};
+  for(const frame of frames)writeDiscordPcm(runtime,frame);
+  assert.equal(flushDiscordPcm(runtime),true);
+  assert.deepEqual(delivered,frames);
+  assert.equal(runtime.droppedPcmBytes??0,0);
+});

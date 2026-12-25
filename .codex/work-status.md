@@ -1,24 +1,24 @@
 # Codex work status
 
-Last updated: 2026-12-20T01:14:14.435Z
+Last updated: 2026-12-25T15:12:26.290Z
 Status: in progress
-Base: main eb6d882
+Base: main 6f47290
 
 ## Currently working on
 
-Version 2.1.10 direct YouTube audio startup
+Discord output backpressure in 2.1.11
 
 ## Last completed
 
-Route direct YouTube playback through the verified running pipeline; validate video identity before transferring ownership
+Increased bounded overflow reserve and logged accumulated PCM drops in milliseconds
 
 ## Next
 
-Complete CI and check installed playback after update
+Complete CI and check deployed Discord output
 
 ## Verification
 
-59 focused tests passed; sampled PRIMAL source delivered PCM in 5.3 seconds on host; installed app still 2.1.9
+71 focused tests passed; simulated 300 ms stall preserves frame order; server runs 2.1.10
 
 ## Safety note
 
