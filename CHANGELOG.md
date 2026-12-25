@@ -1,5 +1,9 @@
 # 📦 Änderungen
 
+## 2.1.11 · Discord-Ausgabepuffer
+
+- Eine größere Reserve fängt kurze Staus am Discord-Ausgang ab. Warnungen geben die gesamte verworfene Audiodauer in Millisekunden an.
+
 ## 2.1.10 · YouTube-Audiostart
 
 - Direkte YouTube-Titel verwenden den geöffneten yt-dlp- und FFmpeg-Prozess auch für die Wiedergabe.
